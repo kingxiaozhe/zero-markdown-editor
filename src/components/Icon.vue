@@ -1,33 +1,30 @@
 <!-- @format -->
 
 <template>
-  <svg class="svg-icon" :class="iconClass">
-    <use :xlink:href="'#' + name"></use>
+  <svg class="svg-icon" :class="iconClass" aria-hidden="true">
+    <use :href="symbolId" />
   </svg>
 </template>
 
 <script>
-import Icons from '@assets/icons'
-
 export default {
-  data() {
-    return {}
-  },
+  name: 'Icon',
 
   props: {
+    /** src/assets/icons 下的 svg 文件名（不含扩展名） */
     name: {
       type: String,
-      required: true,
-      default: '',
-      validator(val) {
-        return Icons[val]
-      }
+      required: true
     }
   },
 
   computed: {
+    // 与 vite.config.js 里 createSvgIconsPlugin 的 symbolId: 'icon-[name]' 对应
+    symbolId() {
+      return `#icon-${this.name}`
+    },
     iconClass() {
-      return 'icon-' + this.name
+      return `icon-${this.name}`
     }
   }
 }
@@ -35,6 +32,7 @@ export default {
 
 <style lang="less">
 @import './../assets/styles/style.less';
+
 .svg-icon {
   width: @font-medium;
   height: @font-medium;

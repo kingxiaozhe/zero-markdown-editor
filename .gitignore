@@ -32,3 +32,6 @@ yarn-error.log*
 
 # Test
 tests/coverage
+
+# 构建期生成（scripts/copy-vendor.mjs），不提交
+public/vendor/

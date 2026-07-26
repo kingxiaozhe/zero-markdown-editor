@@ -1,6 +1,6 @@
 /** @format */
 import html2canvas from 'html2canvas'
-import canvg from 'canvg'
+import { Canvg } from 'canvg'
 
 let TARGET_WIDTH = 960
 let TARGET_HEIGHT = 800
@@ -67,77 +67,79 @@ function drawShadow(origCanvas) {
 }
 
 /**
- * @desc 兼容使用 html2canvas 库不能完整捕获 SVG 问题；
- * @param {Dom} targetElem - 所要导出目标 DOM
+ * html2canvas 抓不全 SVG（mermaid 流程图/甘特图等），先用 canvg 把每个 SVG
+ * 就地渲染成等尺寸 canvas 顶替上去，截完再还原。
+ *
+ * @param {Element} targetElem - 所要导出目标 DOM
+ * @returns {Promise<Array<{parent: Element, svg: Element, canvas: HTMLCanvasElement}>>} 供还原用的替换记录
  */
-const handleCaptureSvg = (targetElem) => {
-  const nodesToRecover = []
-  const nodesToRemove = []
-  const svgElem = targetElem.querySelectorAll('svg')
+const handleCaptureSvg = async (targetElem) => {
+  const replacements = []
+  const svgElems = targetElem.querySelectorAll('svg')
 
-  for (let key = 0, len = svgElem.length; key < len; key++) {
-    const node = svgElem[key]
-    const parentNode = node.parentNode
+  for (const node of svgElems) {
+    const parent = node.parentNode
+    if (!parent) continue
 
     try {
-      // 获取SVG的XML字符串
       const svgXml = new XMLSerializer().serializeToString(node)
-      // 创建一个新的canvas元素
-      const canvas = document.createElement('canvas')
-      // 设置canvas尺寸与SVG相同
       const svgRect = node.getBoundingClientRect()
+
+      const canvas = document.createElement('canvas')
       canvas.width = svgRect.width
       canvas.height = svgRect.height
 
-      // 使用canvg渲染SVG到canvas
-      const ctx = canvas.getContext('2d')
-      canvg(canvas, svgXml, {
+      const renderer = Canvg.fromString(canvas.getContext('2d'), svgXml, {
         ignoreMouse: true,
         ignoreAnimation: true,
         ignoreDimensions: false,
-        ignoreClear: true,
+        ignoreClear: true
       })
+      // canvg 4 的 render 是异步的——必须等它画完，否则 html2canvas 抓到的是空白 canvas
+      await renderer.render()
 
-      // 保存原始节点信息以便恢复
-      nodesToRecover.push({
-        parent: parentNode,
-        child: node,
-      })
-
-      // 临时移除SVG节点
-      parentNode.removeChild(node)
-
-      // 添加canvas替代SVG
-      nodesToRemove.push({
-        parent: parentNode,
-        child: canvas,
-      })
-      parentNode.appendChild(canvas)
+      // 用 replaceChild 而非 removeChild + appendChild：后者会把 canvas 挪到父节点末尾，打乱版面
+      parent.replaceChild(canvas, node)
+      replacements.push({ parent, svg: node, canvas })
     } catch (error) {
-      console.error('处理SVG时出错:', error)
+      console.error('处理 SVG 时出错:', error)
     }
   }
 
-  // 返回节点信息以便后续恢复
-  return { nodesToRecover, nodesToRemove }
+  return replacements
+}
+
+/** 把临时顶替的 canvas 换回原始 SVG，避免导出后页面里的图表变成死图 */
+const restoreSvg = (replacements) => {
+  replacements.forEach(({ parent, svg, canvas }) => {
+    try {
+      parent.replaceChild(svg, canvas)
+    } catch (error) {
+      console.error('还原 SVG 时出错:', error)
+    }
+  })
 }
 
 export const generateScreenshot = async (targetDom) => {
-  handleCaptureSvg(targetDom)
-  const domStyleObj = getComputedStyle(targetDom)
-  TARGET_WIDTH = +domStyleObj.width.replace(`px`, '')
-  TARGET_HEIGHT = +domStyleObj.height.replace(`px`, '')
+  const replacements = await handleCaptureSvg(targetDom)
 
-  const scale = window.devicePixelRatio
-  const options = {
-    scale,
-    allowTaint: true,
-    useCORS: true, // 启用CORS支持
-    backgroundColor: '#fefefe',
-    imageTimeout: 0, // 禁用图像超时
-    logging: false,
+  try {
+    const domStyleObj = getComputedStyle(targetDom)
+    TARGET_WIDTH = +domStyleObj.width.replace(`px`, '')
+    TARGET_HEIGHT = +domStyleObj.height.replace(`px`, '')
+
+    const scale = window.devicePixelRatio
+    const origCanvas = await html2canvas(targetDom, {
+      scale,
+      allowTaint: true,
+      useCORS: true,
+      backgroundColor: '#fefefe',
+      imageTimeout: 0,
+      logging: false
+    })
+    const roundCanvas = drawRoundedRec(origCanvas, scale)
+    return drawShadow(roundCanvas)
+  } finally {
+    restoreSvg(replacements)
   }
-  const origCanvas = await html2canvas(targetDom, options)
-  const roundCanvas = drawRoundedRec(origCanvas, scale)
-  return drawShadow(roundCanvas)
 }
