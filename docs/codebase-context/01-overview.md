@@ -47,7 +47,7 @@ Arya（`markdown-online-editor`）是一款在线 Markdown 编辑器，面向需
 | `pnpm test` | Vitest 单测 |
 | `pnpm lint` / `lint:fix` | ESLint |
 | `pnpm format` | Prettier |
-| `pnpm deploy` | `commands/deploy.sh`：构建后强推 dist 到 gh-pages（**指向上游 nicejade 仓库，本 fork 用前须改**） |
+| `pnpm deploy` | `commands/deploy.sh`：构建后强推 dist 到**本 fork** 的 gh-pages |
 | `pnpm release` | pm2 按 `ecosystem.config.cjs` 起生产进程 |
 
 ## 环境变量
