@@ -64,5 +64,5 @@ description: Arya 的分支与提交约定：gitmoji + 英文祈使句，master 
 
 ## 不要碰的
 
-- `commands/deploy.sh` 会 **force push 到上游 `nicejade/markdown-online-editor` 的 gh-pages**。本 fork 直接执行 `pnpm deploy` 会推错仓库——修改目标地址前不要运行
+- `commands/deploy.sh` 已改指本 fork 的 gh-pages（历史上曾指向上游 nicejade 仓库，直接跑会 force push 到别人的生产页面——改回去前先想清楚）
 - 部署与发布动作（`pnpm deploy`、`pnpm release`）一律先与用户确认，不自行执行

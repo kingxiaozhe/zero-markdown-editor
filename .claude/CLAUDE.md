@@ -75,7 +75,6 @@ docs/codebase-context/   # 代码库参考文档，改动后需回写
 - `src/components/icons/Arrow.vue` 是死代码（仅被自身单测引用），保留是为了验证组件测试链路
 - 测试空白仅剩 `helper/export.js` 与四个导出页（依赖真实 Canvas，靠手工验收）；`Sidebar` 92% / `Main` 73% / `HeaderNav` 72% 已覆盖
 - `reveal.js` 仍锁 3.8，`ExportPPT` 依赖 jsDelivr CDN 拉插件，离线不可用
-- `commands/deploy.sh` 仍指向上游 nicejade 仓库，本 fork 直接跑会推错地方
 
 ## 规则
 
