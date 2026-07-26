@@ -40,7 +40,8 @@ export default {
       isMobile: window.innerWidth <= MOBILE_BREAKPOINT,
       sidebarCollapsed: window.innerWidth <= MOBILE_BREAKPOINT,
       vditor: null,
-      saveTimer: null
+      saveTimer: null,
+      saveFailed: false
     }
   },
 
@@ -137,7 +138,19 @@ export default {
         this.saveTimer = null
       }
       if (!id || !this.vditor || typeof this.vditor.getValue !== 'function') return
-      store.saveContent(id, this.vditor.getValue())
+      const ok = store.saveContent(id, this.vditor.getValue())
+      if (!ok) {
+        // 只在成功→失败的边沿提示一次：防抖每秒都会重试，逐次弹错会刷屏
+        if (!this.saveFailed) {
+          this.saveFailed = true
+          this.$message({
+            type: 'error',
+            message: '保存失败：浏览器本地存储空间已满，请删除部分文档或导出备份'
+          })
+        }
+        return
+      }
+      this.saveFailed = false
     },
 
     loadContent(id) {

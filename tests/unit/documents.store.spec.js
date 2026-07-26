@@ -213,6 +213,40 @@ describe('store/documents', () => {
     })
   })
 
+  // --------------------------- localStorage 配额写满 ---------------------------
+  describe('配额异常', () => {
+    it('saveContent 遇配额异常返回 false，state 不被破坏', () => {
+      store.init('# 原内容')
+      const id = store.state.activeDocId
+      const docsBefore = store.state.documents.length
+
+      localStorage.setItem.mockImplementation(() => {        throw new DOMException('QuotaExceededError')
+      })
+
+      expect(store.saveContent(id, '# 写不进去的内容')).toBe(false)
+      expect(store.state.documents).toHaveLength(docsBefore)
+      expect(store.getContent(id)).toBe('# 原内容') // 旧内容原样
+    })
+
+    it('importMarkdown 写正文失败时回滚建档并抛出，不留空壳文档', () => {
+      store.init('')
+      const before = store.state.documents.length
+
+      // 只让正文键（arya_doc_*）写入失败，元信息列表可写——模拟大文件撑爆配额
+      const realSet = localStorage.setItem.getMockImplementation()
+      localStorage.setItem.mockImplementation((k, v) => {
+        if (k.startsWith('arya_doc_') && v.length > 10) {
+          throw new DOMException('QuotaExceededError')
+        }
+        return realSet(k, v)
+      })
+
+      expect(() => store.importMarkdown('巨型文件', '#'.repeat(100))).toThrow()
+      expect(store.state.documents).toHaveLength(before) // 已回滚
+      expect(store.state.documents.some((d) => d.title === '巨型文件')).toBe(false)
+    })
+  })
+
   // ------------------------------ sync ------------------------------
   describe('sync', () => {
     it('把外部直接改动的 localStorage 拉回 state', () => {

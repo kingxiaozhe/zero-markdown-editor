@@ -17,9 +17,10 @@ async function setup() {
 }
 
 function mountHeader(HeaderNav, { push = vi.fn() } = {}) {
+  const message = vi.fn()
   const wrapper = mount(HeaderNav, {
     global: {
-      mocks: { $router: { push } },
+      mocks: { $router: { push }, $message: message },
       stubs: {
         icon: { template: '<svg class="icon-stub" />' },
         'router-link': { template: '<a><slot /></a>' },
@@ -29,7 +30,7 @@ function mountHeader(HeaderNav, { push = vi.fn() } = {}) {
       }
     }
   })
-  return { wrapper, push }
+  return { wrapper, push, message }
 }
 
 /**
@@ -121,6 +122,25 @@ describe('HeaderNav.vue', () => {
       inputs[0].onchange({ target: { files: [] } })
 
       expect(store.state.documents.length).toBe(before)
+    })
+  })
+
+  describe('导入失败（localStorage 配额）', () => {
+    it('store 抛配额异常时弹错误提示，不留新文档', async () => {
+      const { store, HeaderNav } = await setup()
+      store.init('')
+      const before = store.state.documents.length
+      vi.spyOn(store, 'importMarkdown').mockImplementation(() => {
+        throw new DOMException('QuotaExceededError')
+      })
+      const { wrapper, message } = mountHeader(HeaderNav)
+
+      const inputs = captureFileInput()
+      await wrapper.vm.onImportClick()
+      inputs[0].onchange({ target: { files: [{ name: 'huge.md', _content: 'x' }] } })
+
+      expect(message).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }))
+      expect(store.state.documents).toHaveLength(before)
     })
   })
 

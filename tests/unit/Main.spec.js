@@ -159,6 +159,25 @@ describe('Main.vue', () => {
     expect(store.getContent(id)).toBe('# 离开前的内容')
   })
 
+  it('保存失败只在成功→失败边沿弹一次错，恢复后再失败会再次提示', async () => {
+    const { store, Main, FakeVditor } = await setup()
+    store.init('')
+    const { wrapper, vd } = await mountMain(Main, FakeVditor)
+    const id = store.state.activeDocId
+    vd.value = '内容'
+
+    vi.spyOn(store, 'saveContent').mockReturnValue(false)
+    wrapper.vm.persist(id)
+    wrapper.vm.persist(id) // 防抖会反复重试——不能逐次刷屏
+    expect(wrapper.vm.$message).toHaveBeenCalledTimes(1)
+
+    store.saveContent.mockReturnValue(true)
+    wrapper.vm.persist(id) // 成功一次，边沿复位
+    store.saveContent.mockReturnValue(false)
+    wrapper.vm.persist(id)
+    expect(wrapper.vm.$message).toHaveBeenCalledTimes(2)
+  })
+
   it('图床上传成功后把 Markdown 图片语法插入编辑器', async () => {
     const { store, Main, FakeVditor } = await setup()
     store.init('')
