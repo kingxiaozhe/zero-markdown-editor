@@ -6,7 +6,7 @@
 
 <div align="center">
   <strong>
-    📝 基于 <a href="https://site.lovejade.cn/post/5b1a221c0526c920d6dfaada">Vue2</a>、<a href="https://github.com/Vanessa219/vditor">Vditor</a>，所构建的在线 Markdown 编辑器，支持绘制流程图、甘特图、时序图、任务列表、Echarts 图表、五线谱，以及 PPT 预览、视频音频解析、HTML 自动转换为 Markdown 等功能。<a href="https://markdown.lovejade.cn/?ref=github.com">markdown.lovejade.cn</a>。
+    📝 基于 <a href="https://vuejs.org/">Vue 3</a>、<a href="https://vite.dev/">Vite</a>、<a href="https://github.com/Vanessa219/vditor">Vditor</a>，所构建的在线 Markdown 编辑器，支持绘制流程图、甘特图、时序图、任务列表、Echarts 图表、五线谱，以及 PPT 预览、视频音频解析、HTML 自动转换为 Markdown 等功能。<a href="https://markdown.lovejade.cn/?ref=github.com">markdown.lovejade.cn</a>。
   </strong>
 </div>
 
@@ -80,22 +80,23 @@
 
 ### 采用 [pm2](https://pm2.keymetrics.io/) 部署
 
-PM2 是一个强大的生产环境进程管理器，它不仅支持通过命令行启动应用，还可以使用配置文件（通常名为 `ecosystem.config.js`）来管理复杂的部署场景。您可以通过执行如下命令实现快速部署：
+PM2 是一个强大的生产环境进程管理器，它不仅支持通过命令行启动应用，还可以使用配置文件（本项目为 `ecosystem.config.cjs`）来管理复杂的部署场景。您可以通过执行如下命令实现快速部署：
 
 ```bash
 # 🎉 克隆项目
 git clone https://github.com/nicejade/markdown-online-editor.git
 cd markdown-online-editor
 
-# ➕ 安装依赖
-yarn
-yarn global add pm2
+# ➕ 启用 corepack 并安装依赖（会自动使用 packageManager 锁定的 pnpm 版本）
+corepack enable
+pnpm install
+pnpm add -g pm2
 
 # 🔧 构建产物
-yarn build
+pnpm build
 
 # 🚀 部署服务
-yarn release
+pnpm release
 
 # 🎗️ 或者
 cd dist
@@ -147,24 +148,23 @@ docker-compose up -d
    - **框架预设**：无
    - **构建命令（Build command）**：
      ```bash
-     yarn install && yarn build
+     pnpm install && pnpm build
      ```
    - **构建输出目录（Build output directory）**：
      ```
      dist
      ```
 3. 在 **Environment variables**（生产 / 预览环境都建议添加）里新增：
-   - `NODE_VERSION` = `18`
-   - `YARN_NODE_LINKER` = `node-modules`
-   - `YARN_ENABLE_IMMUTABLE_INSTALLS` = `false`
-   - `NODE_OPTIONS` = `--openssl-legacy-provider`
+   - `NODE_VERSION` = `22`
 4. 保存即可自动构建并上线。后续每次 `git push` 会触发重新部署。
+
+> 若您从 v3.x 升级而来，请注意：原先需要的 `NODE_OPTIONS=--openssl-legacy-provider` 与 `YARN_*` 变量**必须删除**。前者是 Webpack 4 在 OpenSSL 3 下的临时绕行，Vite 不需要；`NODE_VERSION` 也须从 `18` 提到 `22`，因为 Vite 8 要求 Node `^20.19.0 || >=22.12.0`。
 
 ## 如何开发
 
 ### 先决条件
 
-说明用户在安装和使用前，需要准备的一些先决条件，譬如：您需要安装或升级  [Node.js](https://nodejs.org/en/)（>= `16.*`，< `18.*`），推荐使用  [pnpm](https://pnpm.io/)  或  [yarn](https://www.jeffjade.com/2017/12/30/135-npm-vs-yarn-detial-memo/)  作为首选包管理工具。
+您需要安装 [Node.js](https://nodejs.org/en/) `^20.19.0 || >=22.12.0`（Vite 8 的要求），包管理使用 [pnpm](https://pnpm.io/)（仓库内提交的是 `pnpm-lock.yaml`）。项目已通过 `packageManager` 字段锁定版本，执行 `corepack enable` 后会自动使用正确的 pnpm。
 
 ```bash
 # 🎉 克隆项目
@@ -172,13 +172,21 @@ git clone https://github.com/nicejade/markdown-online-editor.git
 cd markdown-online-editor
 
 # ➕ 安装依赖
-yarn
+pnpm install
 
-# 🚧 开始开发
-yarn start
+# 🚧 开始开发（http://localhost:8080）
+pnpm dev
+
+# ✅ 运行测试 / 代码检查
+pnpm test
+pnpm lint
+
+# 🔧 构建并本地预览产物
+pnpm build
+pnpm preview
 
 # 🚀 部署 Github Pages(需修改 commands/deploy.sh)
-yarn deploy
+pnpm deploy
 ```
 
 ## 特别鸣谢
