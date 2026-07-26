@@ -31,7 +31,7 @@
 - **删除场景的坑**：`watch` 里若旧文档已被删除则不能回写，否则会留下孤儿正文
 
 **边界与注意**：
-- 保存路径无 try/catch：localStorage 写满会抛异常，用户侧表现为"改动静默丢失"（**仍未修复**）
+- localStorage 写满：`store.saveContent` 返回 false，Main 在成功→失败**边沿**弹一次错（防抖反复重试不刷屏）；导入超大文件时 `store.importMarkdown` 回滚建档并抛出，HeaderNav 提示
 - ~~`console.log = () => {}`~~ 已删除
 
 ## 3. 首次进入 / 历史数据迁移

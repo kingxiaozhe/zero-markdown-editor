@@ -174,8 +174,15 @@ export default {
           const content = loadEvent.target.result
           const title = (file.name || '').replace(/\.(md|markdown)$/i, '') || '导入的文档'
           // 走 store 后侧边栏会自动出现新文档；旧实现靠 $root.$emit 通知，Vue 3 已无此 API
-          store.importMarkdown(title, content)
-          trackEvent('header_import_success', 'header', title)
+          try {
+            store.importMarkdown(title, content)
+            trackEvent('header_import_success', 'header', title)
+          } catch (error) {
+            // 大文件撑爆 localStorage 配额时 store 会回滚建档并抛出
+            console.error('导入失败:', error)
+            this.$message({ type: 'error', message: '导入失败：浏览器本地存储空间不足' })
+            trackEvent('header_import_error', 'header', title)
+          }
         }
         reader.readAsText(file)
       }

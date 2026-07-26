@@ -70,10 +70,19 @@ function create(title) {
   return doc
 }
 
-/** 导入外部 Markdown：建档、写入正文、切换过去 */
+/**
+ * 导入外部 Markdown：建档、写入正文、切换过去。
+ * localStorage 写满时回滚刚建的空档并抛出——不能给用户留下「导入成功但内容为空」的假象。
+ */
 function importMarkdown(title, content) {
   const doc = createDocument(title)
-  saveDocContent(doc.id, content)
+  try {
+    saveDocContent(doc.id, content)
+  } catch (error) {
+    deleteDocument(doc.id)
+    sync()
+    throw error
+  }
   setActiveDocId(doc.id)
   sync()
   return doc
@@ -92,13 +101,20 @@ function remove(id) {
 }
 
 /**
- * 保存正文。不触发 documents 全量刷新以外的副作用，
- * 但会同步 updatedAt 带来的列表重排。
+ * 保存正文，并同步 updatedAt 带来的列表重排。
+ * @returns {boolean} localStorage 写满（配额异常）时返回 false——数据没落盘，
+ *   调用方必须提示用户，否则就是旧版「改动静默丢失」的老问题
  */
 function saveContent(id, content) {
-  if (!id) return
-  saveDocContent(id, content)
+  if (!id) return false
+  try {
+    saveDocContent(id, content)
+  } catch (error) {
+    console.error('保存失败，localStorage 可能已写满:', error)
+    return false
+  }
   state.documents = getDocuments()
+  return true
 }
 
 function getContent(id) {
