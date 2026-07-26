@@ -1,37 +1,35 @@
 <template>
-  <div class="preview-vditor" v-loading="isLoading" element-loading-text="正在努力，请稍候...">
+  <div v-loading="isLoading" class="preview-vditor" element-loading-text="正在努力，请稍候...">
     <div v-show="!isLoading" id="khaleesi" class="vditor-preview" />
   </div>
 </template>
 
 <script>
 import Vditor from 'vditor'
-import 'vditor/src/assets/less/index.less'
 import { updateHtmlStyle, hideVditorTextarea } from '@helper/utils'
 
 export default {
   name: 'PreviewVditor',
 
-  data() {
-    return {
-      isLoading: true,
-    }
-  },
+  components: {},
 
   props: {
     pdata: {
       type: String,
-      required: true,
-      default: '',
-    },
+      required: true
+    }
+  },
+
+  data() {
+    return {
+      isLoading: true
+    }
   },
 
   created() {
     updateHtmlStyle()
     this.setDefaultText()
   },
-
-  components: {},
 
   mounted() {
     this.initVditor()
@@ -45,8 +43,8 @@ export default {
         mode: 'sv',
         preview: {
           delay: 1000,
-          show: true,
-        },
+          show: true
+        }
       }
       this.vditor = new Vditor('khaleesi', options)
       this.$nextTick(() => {
@@ -56,8 +54,8 @@ export default {
 
     setDefaultText() {
       localStorage.setItem('vditorkhaleesi', this.pdata)
-    },
-  },
+    }
+  }
 }
 </script>
 

@@ -1,43 +1,44 @@
 /** @format */
 
-import Frame from '@pages/partials/Frame'
+import { appTitle } from '@config/constant'
+import Frame from '@pages/partials/Frame.vue'
 
 export default [
   {
     path: '/export',
     component: Frame,
     meta: {
-      title: window.$appTitle,
+      title: appTitle
     },
     children: [
       {
         path: 'png',
         meta: {
-          title: `导出 PNG | ${window.$appTitle}`,
+          title: `导出 PNG | ${appTitle}`
         },
-        component: (resolve) => require(['@pages/ExportImage'], resolve),
+        component: () => import('@pages/ExportImage.vue')
       },
       {
         path: 'pdf',
         meta: {
-          title: `导出 PDF | ${window.$appTitle}`,
+          title: `导出 PDF | ${appTitle}`
         },
-        component: (resolve) => require(['@pages/ExportPdf'], resolve),
+        component: () => import('@pages/ExportPdf.vue')
       },
       {
         path: 'docx',
         meta: {
-          title: `导出 Word | ${window.$appTitle}`,
+          title: `导出 Word | ${appTitle}`
         },
-        component: (resolve) => require(['@pages/ExportDocx'], resolve),
+        component: () => import('@pages/ExportDocx.vue')
       },
       {
         path: 'ppt',
         meta: {
-          title: `PPT 预览 | ${window.$appTitle}`,
+          title: `PPT 预览 | ${appTitle}`
         },
-        component: (resolve) => require(['@pages/ExportPPT'], resolve),
-      },
-    ],
-  },
+        component: () => import('@pages/ExportPPT.vue')
+      }
+    ]
+  }
 ]

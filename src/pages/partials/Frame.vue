@@ -10,18 +10,18 @@
 </template>
 
 <script>
-import HeaderNav from '@pages/partials/HeaderNav'
+import HeaderNav from '@pages/partials/HeaderNav.vue'
 
 export default {
-  name: 'Frame',
+  name: 'PageFrame',
+  components: {
+    HeaderNav
+  },
   props: {},
   data() {
     return {}
   },
   created() {},
-  components: {
-    HeaderNav
-  },
   methods: {}
 }
 </script>

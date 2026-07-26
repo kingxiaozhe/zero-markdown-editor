@@ -4,7 +4,7 @@
   <div class="export-page">
     <div class="button-group">
       <el-button round @click="onBackToMainPage">返回主页</el-button>
-      <el-button round @click="onExportBtnClick" type="primary" :disabled="exporting">
+      <el-button round type="primary" :disabled="exporting" @click="onExportBtnClick">
         {{ exporting ? '正在导出...' : '生成导出' }}
       </el-button>
     </div>
@@ -14,27 +14,27 @@
 
 <script>
 import html2pdf from 'html2pdf.js'
-import PreviewVditor from '@components/PreviewVditor'
+import PreviewVditor from '@components/PreviewVditor.vue'
 import { getExportFileName } from '@helper/utils'
-import { getActiveDocId, getDocContent } from '@helper/storage'
+import store from '@store/documents'
 import { trackEvent } from '@helper/analytics'
 
 export default {
-  name: 'export-pdf',
+  name: 'ExportPdf',
+
+  components: {
+    PreviewVditor
+  },
 
   data() {
     return {
       isLoading: true,
-      pdata: getDocContent(getActiveDocId()) || '',
-      exporting: false,
+      pdata: store.getContent(store.state.activeDocId) || '',
+      exporting: false
     }
   },
 
   created() {},
-
-  components: {
-    PreviewVditor,
-  },
 
   mounted() {},
 
@@ -55,13 +55,13 @@ export default {
           // 排除 vditor-preview__action 元素
           ignoreElements: (element) => {
             return element.classList.contains('vditor-preview__action')
-          },
+          }
         },
         jsPDF: {
           unit: 'in',
           format: 'letter',
-          orientation: 'portrait',
-        },
+          orientation: 'portrait'
+        }
       }
       html2pdf()
         .set(opt)
@@ -89,7 +89,7 @@ export default {
       const filename = getExportFileName()
       this.exportAndDownloadPdf(visibleElement || document.querySelector('#khaleesi'), filename)
       trackEvent('export_pdf_submit', 'export', filename)
-    },
-  },
+    }
+  }
 }
 </script>

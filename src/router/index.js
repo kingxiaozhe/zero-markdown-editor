@@ -1,28 +1,24 @@
 /** @format */
 
-import Vue from 'vue'
-import Router from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import beforeEachHooks from './beforeEachHooks'
-import RoutesMapConfig from './routes'
+import routesMapConfig from './routes'
 import commonRoutesMap from './commonRoutes'
 
-Vue.use(Router)
-
-const routerInstance = new Router({
-  mode: 'history',
-  /* ~~~~~~~~~~~~~~~~~~~~~~~~@CHANGE@~~~~~~~~~~~~~~~~~~~~~~~~ */
+const router = createRouter({
   /*
-    @desc: base,应用的基路径;如整个单页应用服务在 /app/ 下，base 就应该设为 "/app/";
-    @reference: https://router.vuejs.org/zh-cn/api/options.html#base
+    createWebHistory 的入参即旧版的 base：整个单页应用服务在 /app/ 下就传 '/app/'。
+    @reference https://router.vuejs.org/zh/api/#createwebhistory
   */
-  base: '/',
+  history: createWebHistory('/'),
   linkActiveClass: 'active',
-  scrollBehavior: () => ({ y: 0 }),
-  routes: RoutesMapConfig.concat(commonRoutesMap)
+  // vue-router 4 用 top/left，不再是 x/y
+  scrollBehavior: () => ({ top: 0 }),
+  routes: routesMapConfig.concat(commonRoutesMap)
 })
 
-Object.values(beforeEachHooks).forEach(hook => {
-  routerInstance.beforeEach(hook)
+Object.values(beforeEachHooks).forEach((hook) => {
+  router.beforeEach(hook)
 })
 
-export default routerInstance
+export default router

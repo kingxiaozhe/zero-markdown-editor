@@ -2,23 +2,18 @@
 
 <template>
   <div id="app" style="text-autospace: normal">
-    <router-view></router-view>
+    <router-view />
   </div>
 </template>
 
 <script>
 export default {
-  name: 'app',
-
-  components: {},
+  name: 'App'
 }
 </script>
 
 <style lang="less">
-@import './assets/styles/element/index.css';
-@import './assets/styles/style.less';
-@import '~vditor/dist/index.css';
-
+// 全局样式与 vditor 样式已在 main.js 统一引入，此处只留 #app 自身
 #app {
   font-family: 'Avenir', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;

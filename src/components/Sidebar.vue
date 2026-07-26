@@ -5,9 +5,9 @@
     <div
       v-show="collapsed"
       class="sidebar__toggle"
-      @click="$emit('toggle-sidebar')"
       aria-label="展开侧边栏"
       title="展开文档列表"
+      @click="$emit('toggle-sidebar')"
     >
       <icon name="sidebar" class="sidebar__toggle-icon" />
     </div>
@@ -19,7 +19,7 @@
           aria-label="收起侧边栏"
           @click="$emit('toggle-sidebar')"
         >
-          <i class="el-icon-d-arrow-left" />
+          <el-icon><DArrowLeft /></el-icon>
         </span>
       </div>
       <div class="sidebar__list">
@@ -35,7 +35,7 @@
           </span>
           <input
             v-else
-            ref="renameInput"
+            :ref="setRenameInput"
             v-model="editingTitle"
             class="sidebar__item-input"
             @blur="submitRename"
@@ -45,14 +45,14 @@
           />
           <span v-if="doc.id === activeDocId && editingId !== doc.id" class="sidebar__item-actions">
             <span class="sidebar__item-action" aria-label="重命名" @click.stop="startRename(doc)">
-              <i class="el-icon-edit" />
+              <el-icon><Edit /></el-icon>
             </span>
             <span
               class="sidebar__item-action sidebar__item-action--danger"
               aria-label="删除"
               @click.stop="onDeleteDoc(doc)"
             >
-              <i class="el-icon-delete" />
+              <el-icon><Delete /></el-icon>
             </span>
           </span>
         </div>
@@ -68,97 +68,106 @@
 </template>
 
 <script>
-import { MessageBox } from 'element-ui'
-import Icon from './Icon'
-import { getDocuments, createDocument, renameDocument, deleteDocument } from '@helper/storage'
+import { ElMessageBox, ElIcon } from 'element-plus'
+import { DArrowLeft, Edit, Delete } from '@element-plus/icons-vue'
+import store from '@store/documents'
 import { trackEvent } from '@helper/analytics'
 
 export default {
   name: 'Sidebar',
 
   components: {
-    Icon,
+    ElIcon,
+    DArrowLeft,
+    Edit,
+    Delete
   },
 
   props: {
     collapsed: {
       type: Boolean,
-      default: false,
-    },
-    activeDocId: {
-      type: String,
-      default: null,
-    },
-  },
-
-  data() {
-    return {
-      documents: [],
-      editingId: null,
-      editingTitle: '',
+      default: false
     }
   },
 
-  created() {
-    this.refreshDocuments()
+  emits: ['toggle-sidebar'],
+
+  data() {
+    return {
+      editingId: null,
+      editingTitle: '',
+      renameInput: null
+    }
+  },
+
+  computed: {
+    /*
+     * 直接读 store，不再自己维护一份副本。
+     * 旧实现只在 created 里拉一次列表，导致顶栏导入文档后侧边栏不刷新。
+     */
+    documents() {
+      return store.state.documents
+    },
+    activeDocId() {
+      return store.state.activeDocId
+    }
   },
 
   methods: {
-    refreshDocuments() {
-      this.documents = getDocuments()
+    setRenameInput(el) {
+      this.renameInput = el
     },
+
     onSelectDoc(id) {
       if (this.editingId) return
-      this.$emit('select-doc', id)
+      store.select(id)
       trackEvent('sidebar_doc_select', 'sidebar', id)
     },
+
     onNewDoc() {
-      const doc = createDocument('未命名文档')
-      this.refreshDocuments()
-      this.$emit('select-doc', doc.id)
+      const doc = store.create('未命名文档')
       trackEvent('sidebar_doc_create', 'sidebar', doc.id)
     },
+
     startRename(doc) {
       this.editingId = doc.id
       this.editingTitle = doc.title || '未命名文档'
       trackEvent('sidebar_doc_rename_start', 'sidebar', doc.id)
       this.$nextTick(() => {
-        const ref = this.$refs.renameInput
-        const input = Array.isArray(ref) ? ref[0] : ref
-        if (input) input.focus()
+        if (this.renameInput) this.renameInput.focus()
       })
     },
+
     submitRename() {
       if (this.editingId == null) return
       const title = String(this.editingTitle || '').trim() || '未命名文档'
-      renameDocument(this.editingId, title)
+      store.rename(this.editingId, title)
       trackEvent('sidebar_doc_rename_submit', 'sidebar', this.editingId)
-      this.refreshDocuments()
       this.editingId = null
       this.editingTitle = ''
     },
+
     cancelRename() {
       trackEvent('sidebar_doc_rename_cancel', 'sidebar', this.editingId)
       this.editingId = null
       this.editingTitle = ''
     },
+
     onDeleteDoc(doc) {
-      MessageBox.confirm('确定要删除该文档吗？删除后无法恢复。', '删除文档', {
+      ElMessageBox.confirm('确定要删除该文档吗？删除后无法恢复。', '删除文档', {
         confirmButtonText: '删除',
         cancelButtonText: '取消',
-        type: 'warning',
+        type: 'warning'
       })
         .then(() => {
-          deleteDocument(doc.id)
-          this.refreshDocuments()
-          this.$emit('doc-deleted', doc.id)
+          store.remove(doc.id)
           trackEvent('sidebar_doc_delete', 'sidebar', doc.id)
         })
         .catch(() => {
           trackEvent('sidebar_doc_delete_cancel', 'sidebar', doc.id)
         })
-    },
-  },
+    }
+  }
 }
 </script>
 

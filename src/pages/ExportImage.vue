@@ -3,7 +3,7 @@
   <div class="export-page">
     <div class="button-group">
       <el-button round @click="onBackToMainPage">返回主页</el-button>
-      <el-button round @click="onExportBtnClick" type="primary" :loading="isExporting">
+      <el-button round type="primary" :loading="isExporting" @click="onExportBtnClick">
         {{ isExporting ? '正在导出...' : '生成导出' }}
       </el-button>
     </div>
@@ -13,27 +13,27 @@
 
 <script>
 import { generateScreenshot } from '@helper/export'
-import PreviewVditor from '@components/PreviewVditor'
+import PreviewVditor from '@components/PreviewVditor.vue'
 import { getExportFileName } from '@helper/utils'
-import { getActiveDocId, getDocContent } from '@helper/storage'
+import store from '@store/documents'
 import { trackEvent } from '@helper/analytics'
 
 export default {
-  name: 'export-image',
+  name: 'ExportImage',
+
+  components: {
+    PreviewVditor
+  },
 
   data() {
     return {
       isLoading: true,
       isExporting: false,
-      pdata: getDocContent(getActiveDocId()) || '',
+      pdata: store.getContent(store.state.activeDocId) || ''
     }
   },
 
   created() {},
-
-  components: {
-    PreviewVditor,
-  },
 
   mounted() {},
 
@@ -70,7 +70,7 @@ export default {
       const filename = getExportFileName()
       this.exportAndDownloadImg(element, filename)
       trackEvent('export_image_submit', 'export', filename)
-    },
-  },
+    }
+  }
 }
 </script>

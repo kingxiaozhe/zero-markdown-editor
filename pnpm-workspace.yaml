@@ -1,0 +1,5 @@
+# @turbodocx/html-to-docx 的 postinstall 只打印一条营销文案，不生成任何产物；
+# 我们需要的 dist/html-to-docx.browser.js 已预构建在发布包内，故不放行其安装脚本。
+# 不显式声明的话 pnpm install 会以退出码 1 结束，CI 会挂。
+allowBuilds:
+  '@turbodocx/html-to-docx': false

@@ -5,31 +5,31 @@
 </template>
 
 <script>
-import PreviewVditor from '@components/PreviewVditor'
+import PreviewVditor from '@components/PreviewVditor.vue'
 import AboutAryaMd from '@config/about'
 
 export default {
-  name: 'about-arya',
+  name: 'AboutArya',
+
+  components: {
+    PreviewVditor
+  },
 
   data() {
     return {
       isLoading: true,
-      pdata: AboutAryaMd,
+      pdata: AboutAryaMd
     }
   },
 
   created() {},
-
-  components: {
-    PreviewVditor,
-  },
 
   mounted() {},
 
   methods: {
     handleCallBack() {
       this.isLoading = false
-    },
-  },
+    }
+  }
 }
 </script>

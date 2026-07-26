@@ -20,23 +20,23 @@ import 'reveal.js/css/reset.css'
 import 'reveal.js/css/reveal.css'
 import 'reveal.js/css/theme/beige.css'
 import { updateHtmlStyle } from '@helper/utils'
-import { getActiveDocId, getDocContent } from '@helper/storage'
+import store from '@store/documents'
 
 export default {
-  name: 'export-ppt',
+  name: 'ExportPpt',
+
+  components: {},
 
   data() {
     return {
-      savedMdContent: '',
+      savedMdContent: ''
     }
   },
 
   created() {
     updateHtmlStyle()
-    this.savedMdContent = getDocContent(getActiveDocId()) || ''
+    this.savedMdContent = store.getContent(store.state.activeDocId) || ''
   },
-
-  components: {},
 
   mounted() {
     this.initReveal()
@@ -58,23 +58,23 @@ export default {
             src: `${revealSourcePath}/plugin/markdown/marked.js`,
             condition: function () {
               return !!document.querySelector('[data-markdown]')
-            },
+            }
           },
           {
             src: `${revealSourcePath}/plugin/markdown/markdown.js`,
             condition: function () {
               return !!document.querySelector('[data-markdown]')
-            },
+            }
           },
           { src: `${revealSourcePath}/plugin/highlight/highlight.js`, async: true },
           { src: `${revealSourcePath}/plugin/search/search.js`, async: true },
           { src: `${revealSourcePath}/plugin/zoom-js/zoom.js`, async: true },
-          { src: `${revealSourcePath}/plugin/notes/notes.js`, async: true },
-        ],
+          { src: `${revealSourcePath}/plugin/notes/notes.js`, async: true }
+        ]
       })
-    },
+    }
     /* ---------------------Callback Event--------------------- */
-  },
+  }
 }
 </script>
 

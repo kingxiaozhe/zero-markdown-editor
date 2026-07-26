@@ -3,141 +3,70 @@
   "version": "3.3.0",
   "author": "nicejade",
   "private": true,
+  "packageManager": "pnpm@11.15.1",
+  "type": "module",
   "description": "Arya，是一款基于 Vue、Vditor，为未来而构建的在线 Markdown 编辑器；轻量且强大：内置粘贴 HTML 自动转换为 Markdown，支持 PPT 预览，以及绘制流程图、甘特图、时序图、任务列表、五线谱，可导出携带样式的图片、PDF、微信公众号特制的 HTML 等。",
   "scripts": {
-    "start": "yarn serve",
-    "prestart": "node -e \"const{cpSync,mkdirSync}=require('fs');mkdirSync('public/vendor',{recursive:true});cpSync('node_modules/@turbodocx/html-to-docx/dist/html-to-docx.browser.js','public/vendor/html-to-docx.browser.js')\"",
-    "serve": "vue-cli-service serve --open",
-    "prebuild": "node -e \"const{cpSync,mkdirSync}=require('fs');mkdirSync('public/vendor',{recursive:true});cpSync('node_modules/@turbodocx/html-to-docx/dist/html-to-docx.browser.js','public/vendor/html-to-docx.browser.js')\"",
-    "build": "vue-cli-service build",
-    "watcher": "onchange \"src/**/**/*.{js,css,scss,vue}\" -- prettier --write {{changed}}",
-    "prettier": "prettier --write \"src/**/**/*.{js,css,scss,vue}\"",
-    "lint": "vue-cli-service lint",
-    "test": "vue-cli-service test:unit",
-    "testbuild": "vue-cli-service build --mode development",
+    "vendor": "node ./scripts/copy-vendor.mjs",
+    "predev": "npm run vendor",
+    "dev": "vite",
+    "prebuild": "npm run vendor",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "lint": "eslint src tests --ext .js,.vue",
+    "lint:fix": "eslint src tests --ext .js,.vue --fix",
+    "format": "prettier --write \"src/**/*.{js,vue,css,less}\" \"tests/**/*.js\"",
     "deploy": "bash ./commands/deploy.sh",
-    "release": "pm2 start ecosystem.config.js --env production",
-    "analyz": "NODE_ENV=production  npm_config_report=true npm run build",
-    "clear-commit-msg": "bash ./commands/clear-commit-msg.sh",
-    "eslint-fix": "eslint src/**/**/*.vue --fix",
-    "format-code": "prettier-eslint --write \"src/**/*.{js,vue,css,scss}\"",
-    "precommit-msg": "echo '🐉 Start pre-commit checks...' && exit 0",
-    "preview": "node ./commands/preview.js"
+    "release": "pm2 start ecosystem.config.cjs --env production",
+    "prepare": "husky"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@turbodocx/html-to-docx": "^1.20.1",
-    "canvg": "^2.0.0",
-    "element-ui": "^2.12.0",
+    "canvg": "^4.0.3",
+    "element-plus": "^2.14.3",
     "hint.css": "^2.6.0",
     "html2canvas": "1.3.2",
     "html2pdf.js": "^0.9.1",
-    "lodash.assign": "^4.2.0",
-    "lodash.clonedeep": "^4.5.0",
-    "register-service-worker": "^1.0.0",
+    "register-service-worker": "^1.7.2",
     "reveal.js": "^3.8.0",
     "vditor": "^3.11.2",
-    "vue": "^2.5.17",
-    "vue-meta": "^2.2.2",
-    "vue-router": "^3.1.3"
+    "vue": "^3.5.40",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "^3.11.0",
-    "@vue/cli-plugin-eslint": "^3.11.0",
-    "@vue/cli-plugin-pwa": "^3.11.0",
-    "@vue/cli-plugin-unit-jest": "^3.11.0",
-    "@vue/cli-service": "^3.11.0",
-    "@vue/test-utils": "^1.0.0-beta.29",
-    "babel-core": "7.0.0-bridge.0",
-    "babel-jest": "^24.9.0",
-    "css-loader": "^3.4.2",
-    "eslint-config-prettier": "^6.3.0",
-    "eslint-plugin-prettier": "^3.1.0",
-    "eslint-plugin-vue": "^5.2.3",
-    "husky": "^3.0.5",
-    "less": "^3.11.1",
-    "less-loader": "^5.0.0",
-    "lint-staged": "^9.2.5",
-    "onchange": "^6.1.0",
-    "prettier-eslint-cli": "^5.0.0",
-    "size-plugin": "^2.0.0",
-    "svg-sprite-loader": "^4.1.6",
-    "svgo-loader": "2.2.1",
-    "vue-svg-loader": "^0.12.0",
-    "vue-template-compiler": "^2.5.17",
-    "webpack-bundle-analyzer": "3.5.0"
-  },
-  "babel": {
-    "presets": [
-      "@vue/app"
-    ]
-  },
-  "eslintConfig": {
-    "globals": {
-      "L": true
-    },
-    "root": true,
-    "env": {
-      "node": true,
-      "es6": true
-    },
-    "rules": {
-      "no-console": 0,
-      "no-useless-escape": 0,
-      "no-multiple-empty-lines": [
-        2,
-        {
-          "max": 3
-        }
-      ],
-      "prettier/prettier": [
-        "error",
-        {
-          "singleQuote": true,
-          "semi": false,
-          "trailingComma": "none",
-          "bracketSpacing": true,
-          "jsxBracketSameLine": true,
-          "insertPragma": true,
-          "requirePragma": false
-        }
-      ]
-    },
-    "plugins": [],
-    "extends": [
-      "plugin:vue/essential",
-      "plugin:prettier/recommended",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "parser": "babel-eslint"
-    }
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitest/coverage-v8": "^4.1.10",
+    "@vue/test-utils": "^2.4.11",
+    "eslint": "^10.7.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.9.2",
+    "globals": "^17.7.0",
+    "husky": "^9.1.7",
+    "jsdom": "^29.1.1",
+    "less": "^4.7.0",
+    "lint-staged": "^17.1.0",
+    "prettier": "^3.9.5",
+    "vite": "^8.1.5",
+    "vitest": "^4.1.10"
   },
   "prettier": {
     "singleQuote": true,
     "semi": false,
     "printWidth": 100,
-    "proseWrap": "never"
-  },
-  "postcss": {
-    "plugins": {
-      "autoprefixer": {}
-    }
-  },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not ie <= 8"
-  ],
-  "eslintIgnore": [
-    "package.json"
-  ],
-  "husky": {
-    "hooks": {
-      "pre-commit": "yarn run precommit-msg && lint-staged"
-    }
+    "proseWrap": "never",
+    "trailingComma": "none"
   },
   "lint-staged": {
-    "**/**.{js,json,pcss,vue,css,scss}": [
+    "*.{js,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,less,md}": [
       "prettier --write"
     ]
   }

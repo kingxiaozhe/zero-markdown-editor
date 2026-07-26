@@ -1,29 +1,31 @@
 /** @format */
 
-import Frame from '@pages/partials/Frame'
-import NotFound from '@pages/partials/NotFound'
+import { appTitle } from '@config/constant'
+import Frame from '@pages/partials/Frame.vue'
+import NotFound from '@pages/partials/NotFound.vue'
 
 export default [
   {
     path: '/',
     meta: {
-      title: window.$appTitle
+      title: appTitle
     },
-    component: resolve => require(['@pages/Main'], resolve)
+    component: () => import('@pages/Main.vue')
   },
   {
     path: '/about-arya',
     meta: {
-      title: `关于 | ${window.$appTitle}`
+      title: `关于 | ${appTitle}`
     },
     component: Frame,
     children: [
       {
-        path: '/',
+        // vue-router 4 的子路由不再用 '/' 表示默认子路由，改为空字符串
+        path: '',
         meta: {
-          title: `关于 | ${window.$appTitle}`
+          title: `关于 | ${appTitle}`
         },
-        component: resolve => require(['@pages/About'], resolve)
+        component: () => import('@pages/About.vue')
       }
     ]
   },
@@ -32,7 +34,8 @@ export default [
     redirect: '/'
   },
   {
-    path: '*',
+    // vue-router 4 移除了 '*' 通配，改用带参数的正则匹配
+    path: '/:pathMatch(.*)*',
     meta: {
       title: 'Page Not Found'
     },

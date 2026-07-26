@@ -4,7 +4,7 @@
   <div class="export-page">
     <div class="button-group">
       <el-button round @click="onBackToMainPage">返回主页</el-button>
-      <el-button round @click="onExportBtnClick" type="primary" :disabled="exporting">
+      <el-button round type="primary" :disabled="exporting" @click="onExportBtnClick">
         {{ exporting ? '正在导出...' : '生成导出' }}
       </el-button>
     </div>
@@ -13,24 +13,24 @@
 </template>
 
 <script>
-import PreviewVditor from '@components/PreviewVditor'
+import PreviewVditor from '@components/PreviewVditor.vue'
 import { getExportFileName } from '@helper/utils'
-import { getActiveDocId, getDocContent } from '@helper/storage'
+import store from '@store/documents'
 import { trackEvent } from '@helper/analytics'
 
 export default {
-  name: 'export-docx',
+  name: 'ExportDocx',
+
+  components: {
+    PreviewVditor
+  },
 
   data() {
     return {
       isLoading: true,
-      pdata: getDocContent(getActiveDocId()) || '',
-      exporting: false,
+      pdata: store.getContent(store.state.activeDocId) || '',
+      exporting: false
     }
-  },
-
-  components: {
-    PreviewVditor,
   },
 
   methods: {
@@ -78,7 +78,7 @@ export default {
         const docxBlob = await HTMLtoDOCX(fullHtml, null, {
           table: { row: { cantSplit: true } },
           footer: true,
-          pageNumber: true,
+          pageNumber: true
         })
 
         const url = URL.createObjectURL(docxBlob)
@@ -111,7 +111,7 @@ export default {
       const filename = getExportFileName()
       this.exportAndDownloadDocx(contentElement, filename)
       trackEvent('export_docx_submit', 'export', filename)
-    },
-  },
+    }
+  }
 }
 </script>
