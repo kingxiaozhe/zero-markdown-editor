@@ -1,5 +1,5 @@
 const HTMLToCache = '/'
-const version = 'v2.1.2'
+const version = 'v4.0.0'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
