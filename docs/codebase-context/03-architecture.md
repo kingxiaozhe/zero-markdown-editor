@@ -15,6 +15,7 @@
 ```
 
 **依赖方向铁律**：
+
 - `helper/` 不 import 任何 Vue、组件或 store——它是可独立单测的纯模块
 - `store/` 是 `helper/storage` 之上唯一的响应式外壳
 - **组件只跟 store 打交道**，不得跳级直连 `helper/storage` 或裸用 `localStorage`
@@ -23,7 +24,7 @@
 
 ## 状态管理：为什么没有 Vuex/Pinia
 
-文档状态本质上是「localStorage 的响应式镜像」，只有两个字段（`documents`、`activeDocId`）和九个操作。`src/store/documents.js` 用一个 `reactive` 对象 + 一组函数就够了，约 120 行，不值得引入状态库。
+文档状态本质上是「localStorage 的响应式镜像」，只有两个字段（`documents`、`activeDocId`）和九个操作。`src/store/documents.js` 用一个 `reactive` 对象 + 一组函数就够了，139 行（文件实测），不值得引入状态库。
 
 API：`init` / `sync` / `select` / `create` / `importMarkdown` / `rename` / `remove` / `saveContent` / `getContent`。
 
@@ -43,16 +44,16 @@ API：`init` / `sync` / `select` / `create` / `importMarkdown` / `rename` / `rem
 
 ## 路由表
 
-| 路径 | 页面 | 定义位置 |
-| ---- | ---- | ---- |
-| `/` | pages/Main（编辑器主界面） | router/commonRoutes.js |
-| `/index` | redirect → `/` | router/commonRoutes.js |
-| `/about-arya` | Frame > pages/About | router/commonRoutes.js |
-| `/export/png` | Frame > pages/ExportImage | router/routes/main.js |
-| `/export/pdf` | Frame > pages/ExportPdf | router/routes/main.js |
-| `/export/docx` | Frame > pages/ExportDocx | router/routes/main.js |
-| `/export/ppt` | Frame > pages/ExportPPT | router/routes/main.js |
-| `/:pathMatch(.*)*` | pages/partials/NotFound | router/commonRoutes.js |
+| 路径               | 页面                       | 定义位置               |
+| ------------------ | -------------------------- | ---------------------- |
+| `/`                | pages/Main（编辑器主界面） | router/commonRoutes.js |
+| `/index`           | redirect → `/`             | router/commonRoutes.js |
+| `/about-arya`      | Frame > pages/About        | router/commonRoutes.js |
+| `/export/png`      | Frame > pages/ExportImage  | router/routes/main.js  |
+| `/export/pdf`      | Frame > pages/ExportPdf    | router/routes/main.js  |
+| `/export/docx`     | Frame > pages/ExportDocx   | router/routes/main.js  |
+| `/export/ppt`      | Frame > pages/ExportPPT    | router/routes/main.js  |
+| `/:pathMatch(.*)*` | pages/partials/NotFound    | router/commonRoutes.js |
 
 vue-router 4 差异（迁移时踩过）：通配符 `*` → `/:pathMatch(.*)*`；默认子路由 `path: '/'` → `path: ''`；`scrollBehavior` 返回 `{ top }` 而非 `{ y }`；全局钩子不再需要 `next()`。
 
@@ -69,7 +70,7 @@ vue-router 4 差异（迁移时踩过）：通配符 `*` → `/:pathMatch(.*)*`�
 ## 模块依赖关系
 
 | 模块 | 依赖谁 | 被谁依赖 |
-| ---- | ---- | ---- |
+| --- | --- | --- |
 | helper/storage | —（纯 localStorage） | store/documents（唯一入口） |
 | store/documents | vue(reactive)、helper/storage | Main、Sidebar、HeaderNav、Export* |
 | helper/export | html2canvas、canvg 4 | pages/ExportImage |

@@ -3,7 +3,7 @@
 ## 命名
 
 | 对象 | 规则 | 示例 |
-| ---- | ---- | ---- |
+| --- | --- | --- |
 | 组件文件 | PascalCase `.vue` | `Sidebar.vue`、`PreviewVditor.vue`、`ExportDocx.vue` |
 | helper/store/router 文件 | camelCase 或全小写 `.js` | `storage.js`、`beforeEachHooks.js`、`documents.js` |
 | 组件 `name` 选项 | 统一 PascalCase，且避开 HTML 保留字（`Frame` → `PageFrame`，eslint 会拦） | `Sidebar`、`MainPage`、`PageFrame` |
@@ -18,10 +18,13 @@
 BEM 风格，块名 = 组件名的 kebab-case：
 
 ```less
-.sidebar { }
-.sidebar__item { }            // 元素用双下划线
-.sidebar__item.active { }     // 状态用独立类
-.sidebar__item-action--danger // 修饰符用双连字符
+.sidebar {
+}
+.sidebar__item {
+} // 元素用双下划线
+.sidebar__item.active {
+} // 状态用独立类
+.sidebar__item-action--danger // 修饰符用双连字符;
 ```
 
 ## 代码风格（`package.json` 的 prettier 字段 + `eslint.config.js`）
@@ -63,7 +66,7 @@ import Sidebar from '@components/Sidebar'
 ## 常量
 
 | 常量 | 值/含义 | 定义位置 |
-| ---- | ---- | ---- |
+| --- | --- | --- |
 | `appTitle` | 应用标题（旧栈的 `window.$appTitle` 全局变量已移除，改为 import） | src/config/constant.js |
 | `exportTextMap` | 导出路由 → 中文名 | src/config/constant.js |
 | `SAVE_DEBOUNCE_MS` / `MOBILE_BREAKPOINT` | 1000ms 防抖 / 960px 断点 | src/pages/Main.vue |
@@ -75,7 +78,7 @@ import Sidebar from '@components/Sidebar'
 ## 工具函数（写新工具前先查这里）
 
 | 函数 | 用途 | 定义位置 |
-| ---- | ---- | ---- |
+| --- | --- | --- |
 | `getTimestamp()` | `yy-MM-dd-HHmmss` | helper/utils.js |
 | `getExportFileName()` | 导出文件名，扩展名取自路由末段 | helper/utils.js |
 | `makeUpZero(n)` | 补零 | helper/utils.js |
@@ -93,4 +96,5 @@ import Sidebar from '@components/Sidebar'
 - 图标：SVG 放 `src/assets/icons/`，被 `import.meta.glob` 自动收集成雪碧图，用 `<icon name="文件名" />`；element 图标用 `@element-plus/icons-vue` 组件（无 `el-icon-xxx` 字体类）
 - 页面标题走路由 `meta.title` + `router/beforeEachHooks.js`（vue-meta 与 metaMixin 已移除，原为死代码）
 - 无 Vuex/Pinia：跨层级同步一律走 `@store/documents` 的共享 state；父子间一次性动作用 props/$emit。**Vue 3 已移除 `$root.$on/$emit`，不存在事件总线**
-- 移动端断点统一 **960px**（JS 侧 `MOBILE_BREAKPOINT`，Less 侧 `@media (max-width: 960px)`）
+- 移动端断点统一 **960px**（JS 侧 `MOBILE_BREAKPOINT` 在 `src/pages/Main.vue`，Less 侧 `@media (max-width: 960px)` 通用）
+- **`src/components/PreviewVditor.vue:111` 仍有 `768px` 旧规则未收敛**——下次动 PreviewVditor 时一并对齐到 960
